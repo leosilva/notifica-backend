@@ -27,8 +27,5 @@ class Settings:
     # Cookies de autenticação
     # Em produção (HTTPS, domínios diferentes) use:
     #   JWT_COOKIE_SECURE=true e JWT_COOKIE_SAMESITE=None
-    JWT_COOKIE_SECURE = True
-    JWT_COOKIE_SAMESITE = 'Lax'
-    JWT_COOKIE_CSRF_PROTECT = True
-    JWT_ACCESS_COOKIE_PATH = '/'
-    JWT_REFRESH_COOKIE_PATH = '/api/auth/refresh'
+    JWT_COOKIE_SECURE = os.getenv('JWT_COOKIE_SECURE', 'false').lower() == 'true'
+    JWT_COOKIE_SAMESITE = os.getenv('JWT_COOKIE_SAMESITE') or None
