@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "authlib>=1.7.2",
+    "beautifulsoup4>=4.15.0",
     "cloudinary>=1.46.0",
     "feedparser>=6.0.14",
     "flask>=3.1.3",

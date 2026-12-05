@@ -1,4 +1,6 @@
+
 import feedparser
+from bs4 import BeautifulSoup
 from sqlalchemy.exc import IntegrityError
 
 from app import app, db
@@ -21,7 +23,21 @@ GRADIENTES = {
 }
 
 
-def get_imagem(entry) -> str | None:
+def get_html_content(entry) -> str | None:
+    contents = entry.get('content', [])
+
+    if contents:
+        return contents[0].get('value')
+
+    summary = entry.get('summary_detail')
+
+    if summary:
+        return summary.get('value')
+
+    return entry.get('summary')
+
+
+def get_imagem(entry, feed: str) -> str | None:
     for media in entry.get('media_content', []):
         if media.get('medium') == 'image':
             return media.get('url')
@@ -33,6 +49,21 @@ def get_imagem(entry) -> str | None:
         ):
             return link.get('href')
 
+    if feed == 'cnn':
+        html = get_html_content(entry)
+
+        if not html:
+            return None
+
+        soup = BeautifulSoup(html, 'html.parser')
+        img = soup.select_one('img.fullscreen-img')
+
+        if img:
+            src = img.get('src')
+
+            if src:
+                return src.split('?')[0]
+
     return None
 
 
@@ -40,6 +71,9 @@ def collect():
     with app.app_context():
         for feed, url in RSS_FEEDS.items():
             parsed_feed = feedparser.parse(url)
+
+            if parsed_feed.bozo:
+                print(f'Erro ao interpretar feed {feed}: {parsed_feed.bozo_exception}')
 
             for entry in parsed_feed.entries:
                 fonte = Fonte(feed)
@@ -55,11 +89,12 @@ def collect():
                         else entry.get('subtitle')
                         or entry.get('summary')
                     ),
-                    imagem=get_imagem(entry),
+                    imagem=get_imagem(entry, feed),
                     url=entry.get('link'),
                     fonte=fonte,
                     gradiente=GRADIENTES[fonte],
                 )
+
                 db.session.add(noticia)
 
                 try:
@@ -70,3 +105,4 @@ def collect():
 
 if __name__ == '__main__':
     collect()
+
