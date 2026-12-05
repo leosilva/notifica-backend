@@ -21,7 +21,7 @@ def get_conteudo() -> list[dict[str, Any]]:
         select(Noticia)
         .options(joinedload(Noticia.autor))
         .where(
-            Noticia.autor.is_not(None),
+            Noticia.autor_id.is_not(None),
             Noticia.visibilidade == Visibilidade.PUBLICADA,
             or_(
                 and_(
