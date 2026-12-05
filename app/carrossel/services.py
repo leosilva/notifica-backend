@@ -41,7 +41,7 @@ def get_conteudo() -> list[dict[str, Any]]:
     for noticia_portal in db.session.scalars(
         select(Noticia)
         .where(
-            Noticia.autor == None,
+            Noticia.autor_id.is_(None),
             Noticia.visibilidade == Visibilidade.PUBLICADA,
             Noticia.vencimento.is_(None),
             Noticia.criado_em >= limite,
