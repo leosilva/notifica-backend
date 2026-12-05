@@ -1,8 +1,8 @@
-from collections import deque
 from datetime import datetime, timedelta
 from typing import Any
+from random import shuffle
 
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, or_, select, func
 from sqlalchemy.orm import joinedload
 
 from app import db
@@ -12,52 +12,63 @@ from app.postagens.models import Estado, Postagem, Visibilidade
 
 
 def get_conteudo() -> list[dict[str, Any]]:
-    agora = datetime.now()
-    limite = agora - timedelta(hours=24)
+    limite = datetime.now() - timedelta(hours=24)
 
-    postagens = deque(
-        db.session.scalars(
-            select(Postagem)
-            .options(joinedload(Postagem.autor))
-            .where(
-                Postagem.criado_em >= limite,
-                Postagem.estado == Estado.APROVADA,
-                Postagem.visibilidade == Visibilidade.PUBLICADA,
-            )
-            .order_by(Postagem.criado_em.desc())
-        ).all()
-    )
+    postagens = []
+    noticias = []
 
-    noticias = deque(
-        db.session.scalars(
-            select(Noticia)
-            .options(joinedload(Noticia.autor))
-            .where(
-                Noticia.visibilidade == Visibilidade.PUBLICADA,
-                or_(
-                    and_(
-                        Noticia.vencimento.is_not(None),
-                        Noticia.vencimento >= agora,
-                    ),
-                    and_(
-                        Noticia.vencimento.is_(None),
-                        Noticia.criado_em >= limite,
-                    ),
+    for noticia_servidor in db.session.scalars(
+        select(Noticia)
+        .options(joinedload(Noticia.autor))
+        .where(
+            Noticia.autor.is_not(None),
+            Noticia.visibilidade == Visibilidade.PUBLICADA,
+            or_(
+                and_(
+                    Noticia.vencimento.is_not(None),
+                    Noticia.vencimento >= agora,
                 ),
-            )
-            .order_by(Noticia.criado_em.desc())
-        ).all()
-    )
+                and_(
+                    Noticia.vencimento.is_(None),
+                    Noticia.criado_em >= limite,                    ),
+                ),
+        )
+        .order_by(func.random())
+        .limit(15)
+    ).all():
+        noticias.append(noticia_servidor)
 
-    conteudo: list[dict[str, Any]] = []
+    for noticia_portal in db.session.scalars(
+        select(Noticia)
+        .where(
+            Noticia.autor == None,
+            Noticia.visibilidade == Visibilidade.PUBLICADA,
+            Noticia.vencimento.is_(None),
+            Noticia.criado_em >= limite,
+        )
+        .order_by(func.random())
+        .limit(10),
+    ).all():
+        noticias.append(noticia_portal)
+
+    for postagem_aluno in db.session.scalars(
+        select(Postagem)
+        .options(joinedload(Postagem.autor))
+        .where(
+            Postagem.criado_em >= limite,
+            Postagem.estado == Estado.APROVADA,
+            Postagem.visibilidade == Visibilidade.PUBLICADA,
+        )
+        .order_by(func.random())
+        .limit(5)
+    ).all():
+        postagens.append(postagem_aluno)
+
+    carrossel: list[dict[str, Any]] = []
 
     while postagens or noticias:
-        for _ in range(5):
-            if not noticias:
-                break
-
-            noticia = noticias.popleft()
-            conteudo.append({
+        for noticia in noticias:
+            carrossel.append({
                 'id': noticia.id,
                 'titulo': noticia.titulo,
                 'corpo': noticia.corpo,
@@ -71,9 +82,8 @@ def get_conteudo() -> list[dict[str, Any]]:
                 'tipo': Tipo.NOTICIA,
             })
 
-        if postagens:
-            postagem = postagens.popleft()
-            conteudo.append({
+        for postagem in postagens:
+            carrossel.append({
                 'id': postagem.id,
                 'titulo': postagem.titulo,
                 'corpo': postagem.corpo,
@@ -87,4 +97,7 @@ def get_conteudo() -> list[dict[str, Any]]:
                 'tipo': Tipo.POSTAGEM,
             })
 
-    return conteudo
+    shuffle(carrossel)
+
+    return carrossel 
+
