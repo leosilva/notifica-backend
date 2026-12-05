@@ -12,7 +12,8 @@ from app.postagens.models import Estado, Postagem, Visibilidade
 
 
 def get_conteudo() -> list[dict[str, Any]]:
-    limite = datetime.now() - timedelta(hours=24)
+    agora = datetime.now()
+    limite = agora - timedelta(hours=24)
 
     postagens = []
     noticias = []
@@ -30,8 +31,9 @@ def get_conteudo() -> list[dict[str, Any]]:
                 ),
                 and_(
                     Noticia.vencimento.is_(None),
-                    Noticia.criado_em >= limite,                    ),
+                    Noticia.criado_em >= limite,
                 ),
+            ),
         )
         .order_by(func.random())
         .limit(15)
