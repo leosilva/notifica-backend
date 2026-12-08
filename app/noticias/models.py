@@ -23,6 +23,12 @@ class Noticia(db.Model):
     url: so.Mapped[str | None] = so.mapped_column(sa.String(512), nullable=True, unique=True)
     imagem: so.Mapped[str | None] = so.mapped_column(sa.String(512), nullable=True)
     gradiente: so.Mapped[str | None] = so.mapped_column(sa.String(500), nullable=True)
+    opacidade: so.Mapped[int | None] = so.mapped_column(
+        sa.Integer(), nullable=True, default=80
+    )
+    card: so.Mapped[bool] = so.mapped_column(
+        sa.Boolean(), nullable=False, default=True
+    )
     vencimento: so.Mapped[datetime | None] = so.mapped_column(
         sa.DateTime(), nullable=True
     )

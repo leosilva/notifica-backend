@@ -43,6 +43,8 @@ def postar_noticia(data):
         autor=current_user,
         gradiente=data.get('gradiente') or None,
         visibilidade=data.get('visibilidade') or Visibilidade.PUBLICADA,
+        opacidade=data.get('opacidade', 80),
+        card=data.get('card', True),
     )
 
     imagem = request.files.get('imagem')
@@ -132,6 +134,12 @@ def atualizar_noticia(data, noticia_id):
 
     if 'gradiente' in data:
         noticia.gradiente = data.get('gradiente') or None
+
+    if 'opacidade' in data:
+        noticia.opacidade = data.get('opacidade')
+
+    if 'card' in data:
+        noticia.card = data.get('card')
 
     if data.get('visibilidade'):
         noticia.visibilidade = data.get('visibilidade')

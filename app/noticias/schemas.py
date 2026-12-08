@@ -13,6 +13,10 @@ class NoticiaPostSchema(ma.Schema):
     vencimento = ma.fields.DateTime(required=False, allow_none=True)
     gradiente = ma.fields.String(required=False)
     imagem = ma.fields.Raw(metadata={"type": "string", "format": "binary"})
+    opacidade = ma.fields.Integer(
+        required=False, validate=validate.Range(min=0, max=100)
+    )
+    card = ma.fields.Boolean(required=False)
 
 
 class NoticiaSchema(ma.Schema):
@@ -28,6 +32,8 @@ class NoticiaSchema(ma.Schema):
     visibilidade = ma.fields.Enum(Visibilidade, by_value=True)
     criado_em = ma.fields.DateTime()
     atualizado_em = ma.fields.DateTime()
+    opacidade = ma.fields.Integer(allow_none=True)
+    card = ma.fields.Boolean()
 
 
 class NoticiaQuerySchema(ma.Schema):

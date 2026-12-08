@@ -19,6 +19,8 @@ class ConteudoSchema(ma.Schema):
     url = ma.fields.URL(allow_none=True)
     imagem = ma.fields.URL(allow_none=True)
     gradiente = ma.fields.String(allow_none=True)
+    opacidade = ma.fields.Integer(allow_none=True)
+    card = ma.fields.Boolean()
     vencimento = ma.fields.DateTime(allow_none=True)
     fonte = ma.fields.Enum(Fonte, by_value=True, allow_none=True)
     visibilidade = ma.fields.Enum(Visibilidade, by_value=True)
