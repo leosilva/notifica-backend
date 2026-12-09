@@ -8,14 +8,13 @@ from sqlalchemy.orm import joinedload
 from app import db
 from app.carrossel.schemas import Tipo
 from app.noticias.models import Noticia
-from app.postagens.models import Estado, Postagem, Visibilidade
+from app.postagens.models import Visibilidade
 
 
 def get_conteudo() -> list[dict[str, Any]]:
     agora = datetime.now()
     limite = agora - timedelta(hours=24)
 
-    postagens = []
     noticias = []
 
     for noticia_servidor in db.session.scalars(
@@ -53,19 +52,6 @@ def get_conteudo() -> list[dict[str, Any]]:
     ).all():
         noticias.append(noticia_portal)
 
-    for postagem_aluno in db.session.scalars(
-        select(Postagem)
-        .options(joinedload(Postagem.autor))
-        .where(
-            Postagem.criado_em >= limite,
-            Postagem.estado == Estado.APROVADA,
-            Postagem.visibilidade == Visibilidade.PUBLICADA,
-        )
-        .order_by(func.random())
-        .limit(5)
-    ).all():
-        postagens.append(postagem_aluno)
-
     carrossel: list[dict[str, Any]] = []
 
     for noticia in noticias:
@@ -83,21 +69,6 @@ def get_conteudo() -> list[dict[str, Any]]:
             'visibilidade': noticia.visibilidade,
             'autor': noticia.autor,
             'tipo': Tipo.NOTICIA,
-        })
-
-    for postagem in postagens:
-        carrossel.append({
-            'id': postagem.id,
-            'titulo': postagem.titulo,
-            'corpo': postagem.corpo,
-            'url': None,
-            'imagem': None,
-            'gradiente': postagem.gradiente,
-            'vencimento': None,
-            'fonte': None,
-            'visibilidade': postagem.visibilidade,
-            'autor': postagem.autor,
-            'tipo': Tipo.POSTAGEM,
         })
 
     shuffle(carrossel)

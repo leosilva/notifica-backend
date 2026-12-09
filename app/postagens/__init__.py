@@ -6,4 +6,4 @@ postagens_bp = Blueprint(
     url_prefix='/postagens/'
 )
 
-from app.postagens import models, routes
+from app.postagens import models
