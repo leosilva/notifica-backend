@@ -75,6 +75,8 @@ def get_conteudo() -> list[dict[str, Any]]:
             'corpo': noticia.corpo,
             'url': noticia.url,
             'imagem': noticia.imagem,
+            'opacidade': noticia.opacidade,
+            'card': noticia.card,
             'gradiente': noticia.gradiente,
             'vencimento': noticia.vencimento,
             'fonte': noticia.fonte,
