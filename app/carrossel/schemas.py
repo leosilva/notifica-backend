@@ -22,6 +22,8 @@ class ConteudoSchema(ma.Schema):
     opacidade = ma.fields.Integer(allow_none=True)
     card = ma.fields.Boolean()
     vencimento = ma.fields.DateTime(allow_none=True)
+    criado_em = ma.fields.DateTime(allow_none=True)
+    atualizado_em = ma.fields.DateTime(allow_none=True)
     fonte = ma.fields.Enum(Fonte, by_value=True, allow_none=True)
     visibilidade = ma.fields.Enum(Visibilidade, by_value=True)
     autor = ma.fields.Nested(UsuarioSchema)
